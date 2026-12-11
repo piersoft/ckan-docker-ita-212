@@ -34,8 +34,8 @@ il compose e la configurazione `.env`.
 
 ```sh
 mkdir ckan && cd ckan
-curl -fsSLO https://raw.githubusercontent.com/piersoft/ckan-docker-ita-212/main/docker-compose.hub.yml
-curl -fsSL  https://raw.githubusercontent.com/piersoft/ckan-docker-ita-212/main/.env.hub.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/AgID/ckan-docker-ita/main/docker-compose.hub.yml
+curl -fsSL  https://raw.githubusercontent.com/AgID/ckan-docker-ita/main/.env.hub.example -o .env
 ```
 
 Il secondo comando salva il modello di configurazione direttamente come `.env`.
@@ -183,6 +183,6 @@ gruppi tematici: non serve ricrearli.
 
 ## Sorgenti e licenza
 
-Sorgenti, documentazione completa e CHANGELOG: <https://github.com/piersoft/ckan-docker-ita-212>.
+Sorgenti, documentazione completa e CHANGELOG: <https://github.com/AgID/ckan-docker-ita>.
 
 Licenza GNU AGPL-3.0-or-later, come CKAN e le estensioni da cui deriva.

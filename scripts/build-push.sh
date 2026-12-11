@@ -37,7 +37,7 @@ SERIES="${CKAN_SERIES:-2.12}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REVISION="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-SOURCE="${SOURCE_URL:-https://github.com/piersoft/ckan-docker-ita-212}"
+SOURCE="${SOURCE_URL:-https://github.com/AgID/ckan-docker-ita}"
 
 # nome-immagine:contesto
 IMAGES=(
