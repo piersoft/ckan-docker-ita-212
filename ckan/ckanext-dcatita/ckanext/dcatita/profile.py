@@ -42,6 +42,7 @@ def _ns(local):
 #   aree     id GeoNames di regioni, province e Italia -> [bbox, centroide]
 _GEO_BBOX = None
 _WKT = URIRef("http://www.opengis.net/ont/geosparql#wktLiteral")
+IANA_ZIP = rules.IANA_MEDIA_TYPES + "application/zip"
 
 
 def _geo_bbox(value):
@@ -357,6 +358,21 @@ class DCATItaProfile(RDFProfile):
             if new != str(obj):
                 g.remove((dist, DCT.license, obj))
                 g.add((dist, DCT.license, URIRef(new)))
+
+        # media type non registrati IANA usati da browser/Windows per gli zip
+        # (application/x-zip-compressed, application/x-zip) -> application/zip,
+        # mantenendo la forma dell'URI gia' scelta dai profili precedenti
+        for obj in list(g.objects(dist, DCAT.mediaType)):
+            s = str(obj)
+            low = s.lower()
+            for bad in ("application/x-zip-compressed", "application/x-zip"):
+                if low.endswith(bad):
+                    base = s[: len(s) - len(bad)]
+                    new = base + "application/zip" if base.startswith("http") else IANA_ZIP
+                    g.remove((dist, DCAT.mediaType, obj))
+                    g.add((dist, DCAT.mediaType, URIRef(new)))
+                    g.add((URIRef(new), RDF.type, DCT.MediaType))
+                    break
 
         # formato normalizzato + media type IANA
         fmt = rules.normalize_format(r.get("format"), url)

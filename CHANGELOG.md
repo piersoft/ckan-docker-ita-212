@@ -1,5 +1,16 @@
 # Changelog
 
+## `2026-12-11` — CKAN 2.12.1 (aggiornamento di sicurezza), priorita' tra sorgenti, media type zip
+- Immagine di base da `ckan/ckan-base:2.12.0-py3.14` a `ckan/ckan-base:2.12.1-py3.14` (28/10/2026). La patch release corregge sei advisory GHSA e una CVE, tra cui una SQL injection non autenticata in `datastore_search` (il plugin `datastore` e' attivo in questo stack), un XSS riflesso non autenticato in `webpage_view`, un XSS memorizzato nella vista DataTables, l'esposizione di identificativi di dataset privati (`member_list`, parametri Solr) e un aggiramento dei permessi in `resource_view_update`.
+- Le quattro patch del core (`ckan/patches/ckan-core-patches/`) si applicano senza modifiche alla 2.12.1. Schema Solr invariato. Nessuna migrazione del database per i plugin attivi (l'unica nuova migrazione della 2.12.1 riguarda `tracking`, non attivo). `CKAN_VERSION=2.12.1` in `.env.example` e `.env.hub.example`.
+- Nuova opzione `ckan.harvest.source_priority` (variabile `CKAN__HARVEST__SOURCE_PRIORITY`), portata dallo stack 2.10 come patch `15_source_priority.patch` a `ckanext-dcat` (`harvesters/rdf.py`): slug delle sorgenti separati da spazio o virgola, dalla priorita' piu' alta. Nell'import di `dcat_rdf`, se esiste un dataset attivo con lo stesso `dct:identifier` posseduto da un'altra sorgente:
+  - la sorgente corrente ha priorita' piu' alta → il dataset dell'altra sorgente viene staccato dai suoi harvest object, eliminato (`dataset_purge`, con pulizia dell'indice Solr) e ricreato da zero con i metadati della sorgente prioritaria;
+  - la sorgente proprietaria ha priorita' piu' alta → il dataset non viene creato e il job report mostra `identifier ... gia' presente dalla sorgente prioritaria <slug>`;
+  - nessuna delle due in lista, o dataset non harvestato → comportamento invariato. Senza l'opzione non cambia nulla.
+  - Per le sorgenti in lista, se il `name` e' gia' usato da un altro dataset si usa un name univoco con suffisso numerico.
+- `dcat_ita` (ultimo profilo della catena): i media type non registrati IANA `application/x-zip-compressed` e `application/x-zip` (tipici di browser e Windows) vengono pubblicati come `application/zip`, mantenendo la forma dell'URI IANA gia' scelta dai profili precedenti.
+- Aggiornamento: `docker compose build --pull ckan` e poi `docker compose up -d`. Verifica: `docker compose exec ckan python3 -c "import ckan; print(ckan.__version__)"` deve rispondere `2.12.1`.
+
 ## `2026-11-20` — immagine nginx: versione fissa 1.30.7
 - `nginx/Dockerfile`: l'immagine di base passa da `nginx:stable-alpine` a `nginx:1.30.7-alpine`. Con il tag mobile la versione dipendeva da quando era stata scaricata la base: un'immagine costruita prima del 18/11/2026 restava su una versione affetta dalle vulnerabilita' NGINX2Root (CVE-2026-123007, CVE-2026-123633, CVE-2026-123634, CVE-2026-121810, CVE-2026-113425) finche' non veniva ricostruita con `--pull`.
 - La configurazione fornita usa `resolver` e `proxy_pass` con variabile ma non sottorichieste: chi ha aggiunto `auth_request`, `mirror` o SSI alla propria configurazione era esposto a CVE-2026-123634 e deve ricostruire l'immagine; lo stesso vale per chi ha aggiunto `http2` alle direttive `listen` (CVE-2026-123007).

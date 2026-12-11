@@ -12,7 +12,7 @@
 #  Per aggiornare un'estensione upstream: cambiare il tag qui e riapplicare le patch.
 #  Storia della migrazione da 2.10: CHANGELOG.md
 # =====================================================================
-FROM ckan/ckan-base:2.12.0-py3.14
+FROM ckan/ckan-base:2.12.1-py3.14
 
 USER root
 
@@ -52,9 +52,9 @@ RUN cd ${SRC_DIR}/ckanext-harvest && for f in ${APP_DIR}/patches/ckanext-harvest
         echo "Applying $f"; patch -p1 < "$f"; done
 
 # ---------------------------------------------------------------------
-#  ckanext-dcat upstream (DCAT-AP 3) + 14 patch minime (patches/ckanext-dcat-patches:
+#  ckanext-dcat upstream (DCAT-AP 3) + 15 patch minime (patches/ckanext-dcat-patches:
 #  subcatalog per organizzazione, fq multipli sul catalog.ttl, file-type nel
-#  JSON harvester, export completo temporaneo per EDP) + ckanext-dcatita (regole dati.gov.it via interfacce
+#  JSON harvester, export completo temporaneo per EDP, priorita' tra sorgenti) + ckanext-dcatita (regole dati.gov.it via interfacce
 #  ufficiali di ckanext-dcat, vedi ckanext-dcatita/README.md)
 # ---------------------------------------------------------------------
 RUN pip3 install --no-cache-dir -e git+https://github.com/ckan/ckanext-dcat.git@v2.4.4#egg=ckanext-dcat \
@@ -98,7 +98,7 @@ RUN pip3 install --no-cache-dir -e ${SRC_DIR}/ckanext-dcat-ap-edp-mqa \
     && pip3 install --no-cache-dir -r ${SRC_DIR}/ckanext-dcat-ap-edp-mqa/requirements.txt
 
 # ---------------------------------------------------------------------
-#  Patch a CKAN core (patches/ckan-core-patches/*.patch, generate contro 2.12.0):
+#  Patch a CKAN core (patches/ckan-core-patches/*.patch, generate contro 2.12.0, si applicano senza modifiche a 2.12.1):
 #  01/02 il selettore lingua usava un campo `url` che dentro il form dataset
 #        sovrascriveva l'extra landingpage (dcatapit) -> campo `redirect_url`
 #  03    _json_serial sollevava TypeError("Unhandled Object") senza dire quale
@@ -126,7 +126,7 @@ RUN chmod 755 /docker-entrypoint.d/*.sh
 COPY setup_groups.sh ${APP_DIR}/setup_groups.sh
 RUN chmod +x ${APP_DIR}/setup_groups.sh
 
-# Aggiornamenti di sicurezza delle librerie Python fissate da CKAN 2.12.0 e dalle
+# Aggiornamenti di sicurezza delle librerie Python fissate da CKAN 2.12.1 e dalle
 # estensioni (versioni minime che correggono CVE note, segnalate da Trivy/Docker Scout).
 # certifi aggiornato serve anche all'harvest verso host con catena Sectigo R46 ecc.
 # setuptools resta sotto la 81: i namespace ckanext usano ancora pkg_resources.

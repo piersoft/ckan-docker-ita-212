@@ -9,7 +9,7 @@
 
 ## Cosa include
 
-- **CKAN 2.12.0** (Python 3.14, SQLAlchemy 2) sull'immagine ufficiale `ckan/ckan-base`.
+- **CKAN 2.12.1** (Python 3.14, SQLAlchemy 2) sull'immagine ufficiale `ckan/ckan-base`.
 - **DCAT-AP_IT** — `ckan/ckanext-dcatapit` (fork Geosolutions, adeguato a 2.12): form,
   vocabolari, profilo RDF `it_dcat_ap`.
 - **Linked Open Data / DCAT-AP 3** — `ckanext-dcat` **2.4.4** upstream (4 patch minime in
