@@ -1,8 +1,8 @@
 diff --git a/ckanext/dcat/harvesters/rdf.py b/ckanext/dcat/harvesters/rdf.py
-index a22e0b9..96c152d 100644
+index a22e0b9..1e76f6c 100644
 --- a/ckanext/dcat/harvesters/rdf.py
 +++ b/ckanext/dcat/harvesters/rdf.py
-@@ -258,6 +258,110 @@ class DCATRDFHarvester(DCATHarvester):
+@@ -258,6 +258,109 @@ class DCATRDFHarvester(DCATHarvester):
  
          return object_ids
  
@@ -48,12 +48,11 @@ index a22e0b9..96c152d 100644
 +        if not identifier:
 +            return None, None
 +
-+        row = model.Session.query(model.PackageExtra.package_id) \
-+            .join(model.Package, model.PackageExtra.package_id == model.Package.id) \
++        # CKAN 2.12: extras in JSONB su package (package_extra non esiste piu')
++        row = model.Session.query(model.Package.id) \
 +            .filter(model.Package.type == 'dataset',
 +                    model.Package.state == 'active',
-+                    model.PackageExtra.key == 'identifier',
-+                    model.PackageExtra.value == identifier) \
++                    model.Package.extras['identifier'].astext == identifier) \
 +            .first()
 +        if not row:
 +            return None, None
@@ -113,7 +112,7 @@ index a22e0b9..96c152d 100644
      def fetch_stage(self, harvest_object):
          # Nothing to do here
          return True
-@@ -319,6 +423,22 @@ class DCATRDFHarvester(DCATHarvester):
+@@ -319,6 +422,22 @@ class DCATRDFHarvester(DCATHarvester):
          # Check if a dataset with the same guid exists
          existing_dataset = self._get_existing_dataset(harvest_object.guid)
  
@@ -136,7 +135,7 @@ index a22e0b9..96c152d 100644
          try:
              package_plugin = lib_plugins.lookup_package_plugin(dataset.get('type', None))
              if existing_dataset:
-@@ -397,6 +517,20 @@ class DCATRDFHarvester(DCATHarvester):
+@@ -397,6 +516,20 @@ class DCATRDFHarvester(DCATHarvester):
                          )
                          model.Session.flush()
  
