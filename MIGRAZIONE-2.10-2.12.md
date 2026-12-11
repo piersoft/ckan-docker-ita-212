@@ -54,6 +54,7 @@ Le strade sono due:
 | `CKANEXT__DCAT__RDF__PROFILES=dcat_ap_edp_mqa euro_dcat_ap_2 it_dcat_ap` | `CKANEXT__DCAT__RDF__PROFILES=dcat_ap_edp_mqa it_dcat_ap dcat_ita` |
 | `CKAN__PLUGINS=...` | la lista di `.env.example` (aggiunge `activity dcatita_harvest dcatita_uri`, toglie `recline_view`) |
 | — | `COMPOSE_PROJECT_NAME`: **lo stesso nome di progetto dello stack 2.10** (vedi il passo 2) |
+| — | `CKAN_MIGRATE_FROM_210=true` per autorizzare la migrazione del database (vedi il passo 4) |
 | — | facoltative: `CKANEXT__DCATITA__MQA_BADGE`, `CKAN___CKAN__MAX_RESOURCE_SIZE`, `CKAN_WEBASSETS_REBUILD`, `CKAN__HARVEST__SOURCE_PRIORITY`, `CKAN__HARVEST__JOB_ALL_ORDER` |
 
 Il modo più sicuro è partire dal nuovo `.env.example` e riportarci i valori del
@@ -124,6 +125,12 @@ python3 -c "import secrets; print(secrets.token_urlsafe())"   # per CKAN___WTF_C
 chmod 600 .env
 ```
 
+Nel nuovo `.env` impostare anche **`CKAN_MIGRATE_FROM_210=true`**. Senza questa
+variabile il container `ckan` trova il database 2.10 e si ferma con un messaggio,
+invece di migrarlo: è la protezione contro gli aggiornamenti involontari, per
+esempio un `git pull && docker compose up -d` di routine. Dopo la migrazione il
+valore non conta più e si può rimettere a `false`.
+
 Token API: se nel `.env` del 2.10 erano impostati `CKAN___API_TOKEN__JWT__ENCODE__SECRET`
 e `DECODE__SECRET`, riportarli uguali e i token già emessi restano validi. Altrimenti
 i token usati da script esterni vanno rigenerati dal profilo utente. Il token interno
@@ -182,6 +189,11 @@ docker compose exec ckan tail -f /var/lib/ckan/reindex.log
 - Il cron di manutenzione dell'host: vedi `scripts/crontab.example`.
 
 ### Rollback
+
+Se il container `ckan` si è fermato con «STOP: il database e' di CKAN 2.10» senza
+che si volesse migrare, il database **non è stato modificato**. Basta tornare al tag
+2.10 (`git checkout 2.10-eol`, ripristinare il vecchio `.env`,
+`docker compose build --pull && docker compose up -d`).
 
 Se qualcosa non va prima di riaprire il portale agli utenti:
 

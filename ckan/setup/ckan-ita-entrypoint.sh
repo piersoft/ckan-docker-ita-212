@@ -59,6 +59,55 @@ if is_placeholder "${CKAN___SECRET_KEY:-}" \
   fi
 fi
 
+# ---------------------------------------------------------------------
+#  Protezione contro la migrazione involontaria di un database CKAN 2.10.
+#  Il servizio web, all'avvio, esegue `ckan db upgrade` (prerun.py): su un
+#  database 2.10 la migrazione a 2.12 non e' reversibile. Se il database ha
+#  ancora la tabella package_extra (rimossa dalla 2.12) il container si ferma,
+#  a meno che nel .env ci sia CKAN_MIGRATE_FROM_210=true (dopo il backup,
+#  vedi MIGRAZIONE-2.10-2.12.md). Database vuoti o gia' 2.12: nessun effetto.
+#  Vale solo per il servizio web: i worker non migrano il database.
+# ---------------------------------------------------------------------
+if [ "${1:-}" = "/srv/app/start_ckan.sh" ] && [ "${CKAN_MIGRATE_FROM_210:-false}" != "true" ] \
+   && [ -n "${CKAN_SQLALCHEMY_URL:-}" ]; then
+  set +e
+  STATO=$(python3 - <<'PYEOF'
+import os, sys, time
+from sqlalchemy import create_engine, inspect
+url = os.environ["CKAN_SQLALCHEMY_URL"]
+for _ in range(30):
+    try:
+        eng = create_engine(url)
+        with eng.connect() as c:
+            t = set(inspect(c).get_table_names())
+        print("ckan210" if {"package", "package_extra"} <= t else "ok")
+        sys.exit(0)
+    except Exception:
+        time.sleep(2)
+print("nodb")
+PYEOF
+)
+  set -e
+  if [ "$STATO" = "ckan210" ]; then
+    cat >&2 <<'MSG'
+=====================================================================
+ [entrypoint] STOP: il database e' di CKAN 2.10 (tabella package_extra).
+ Questa immagine e' CKAN 2.12: all'avvio aggiornerebbe lo schema del
+ database e la modifica NON e' reversibile.
+
+ - Per restare sulla 2.10:   git checkout 2.10-eol
+                             docker compose build --pull && docker compose up -d
+ - Per migrare alla 2.12:    seguire MIGRAZIONE-2.10-2.12.md (backup,
+                             .env nuovo), poi nel .env CKAN_MIGRATE_FROM_210=true
+=====================================================================
+MSG
+    exit 1
+  elif [ "$STATO" != "ok" ]; then
+    echo "[entrypoint] database non raggiungibile per il controllo 2.10: esco, il container verra' riavviato" >&2
+    exit 1
+  fi
+fi
+
 # Impostazioni idempotenti di ckan.ini, comuni a web e worker
 /srv/app/ckan-ita-settings.sh || echo "[entrypoint] ATTENZIONE: ckan-ita-settings.sh fallito"
 
