@@ -9,6 +9,7 @@
   - nessuna delle due in lista, o dataset non harvestato → comportamento invariato. Senza l'opzione non cambia nulla.
   - Per le sorgenti in lista, se il `name` e' gia' usato da un altro dataset si usa un name univoco con suffisso numerico.
 - `dcat_ita` (ultimo profilo della catena): i media type non registrati IANA `application/x-zip-compressed` e `application/x-zip` (tipici di browser e Windows) vengono pubblicati come `application/zip`, mantenendo la forma dell'URI IANA gia' scelta dai profili precedenti.
+- Nuovo script di avvio `docker-entrypoint.d/05_webassets.sh`: dopo il passaggio a 2.12.1 le pagine `/harvest` davano `BundleError: Cannot find version of <Bundle output=ckanext-harvest/%(version)s_harvest_css.css>`, perche' gli asset compilati sul volume di storage restavano quelli dell'immagine precedente. Ora all'avvio del container web si calcola un'impronta dei file `assets/` dei sorgenti e dei plugin attivi: se e' cambiata rispetto a quella salvata sul volume si esegue `ckan asset clean` + `ckan asset build` una sola volta. Variabile `CKAN_WEBASSETS_REBUILD` (`true` predefinito, `false` disattiva, `force` ricompila sempre).
 - Aggiornamento: `docker compose build --pull ckan` e poi `docker compose up -d`. Verifica: `docker compose exec ckan python3 -c "import ckan; print(ckan.__version__)"` deve rispondere `2.12.1`.
 
 ## `2026-11-20` — immagine nginx: versione fissa 1.30.7
