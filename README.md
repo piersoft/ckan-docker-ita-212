@@ -42,7 +42,7 @@ I worker (jobs/xloader, harvest gather e fetch) girano come servizi Compose sepa
 Per provare o installare lo stack senza fare build esistono le immagini
 `piersoft/ckan`, `piersoft/ckan-solr`, `piersoft/ckan-db` e `piersoft/ckan-nginx`:
 bastano `docker-compose.hub.yml` e `.env.hub.example` (rinominato `.env`).
-Istruzioni in [README-dockerhub.md](README-dockerhub.md). Per pubblicare una nuova
+Istruzioni in [README-dockerhub.md](README-dockerhub.md) (solo in questo repository). Per pubblicare una nuova
 versione: `scripts/build-push.sh <versione>` dopo `docker login`.
 
 ---
